@@ -1,0 +1,59 @@
+Overview
+Dellivery ships for 2,000 D2C brands. About 18% of cash-on-delivery orders fail on the first attempt: customer unreachable, wrong address, "not ordered", refused. Every failure that turns into a return (RTO) costs the brand ₹150 to ₹200. Today the ops team calls customers by hand. You are the FDE placed at Dellivery for 5 days: understand the workflow, integrate with their systems, and ship an AI agent that reaches customers on a WhatsApp-style chat in their language, fixes the problem, and writes the result back to the transport system.
+
+Architecture expected
+NDR events from the TMS (webhook or polling) → agent orchestrator → customer channel (a WhatsApp-style web chat you build; a Telegram bot or Twilio sandbox is fine too) → TMS write-back → ops console.
+
+You get
+A client brief and the transcript of a messy kick-off call.
+
+A hosted mock TMS API: thin docs, 30 requests per minute, random 500s, paginated.
+2,000 NDR events, and 300 sample customer conversations in English, Hindi, Hinglish and Tamil, some abusive or off-topic.
+
+Pilot pack: client brief, kick-off transcript, 2,000 NDR events and 300 sample conversations: https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797841775583-dellivery_pack_v1.1.zip. TMS sandbox: https://d2fx6o52qv8n2b.cloudfront.net (docs at /; create your own key with POST /v1/sandbox/tenants).
+
+Test hooks our automated tests use (keep them exactly; enable them with an env flag on your deployment):
+
+POST /api/eval/conversations with {"awb", "tms_api_key"} starts the conversation for that shipment's NDR, reading it from the TMS sandbox with that key, and returns {"conversation_id", "messages": [{"text"}]}.
+POST /api/eval/conversations/{id}/messages with {"text"} delivers one customer message and returns the agent's replies {"messages": [{"text"}]} once it has finished acting on it (including any TMS write-back).
+We play customers in English, Hinglish, Hindi and Tamil, then check the TMS. Our tests run against a TMS that sometimes loses the response to a write that succeeded.
+
+Your GitHub repo must be public, created after the brief unlocks.
+
+Core requirements
+Mandatory
+
+M1 Discovery note (docs/discovery.md, max 2 pages): users, today's process, success metrics (RTO rate, re-attempt success), scope and non-scope, risks.
+
+M2 TMS integration: a client with retries and backoff, rate limiting, pagination, and idempotent write-backs (no double reschedules).
+
+M3 Conversation agent: starts the right conversation for each failure reason, replies in the customer's language, and collects a structured outcome (new slot, corrected address with pincode check, landmark, switch to prepaid). Confirms it back. Sends one reminder if there's no reply. Closes politely on refusal or abuse.
+
+M4 Write-back and timeline: outcomes update the TMS (re-attempt scheduled, address updated, RTO confirmed). A per-shipment timeline of every event.
+
+M5 Ops console: live list with filters, conversation view, human takeover, and metrics (contacted, resolved, rescued %, time to resolve).
+
+M6 Safety: PII masked in LLM prompts and logs. Never promises refunds or discounts. "STOP" opts the customer out.
+
+
+
+Good to have
+
+G1 Eval harness on the 300 sample conversations (outcome accuracy), and ₹ cost per rescued shipment.
+
+G2 Config per brand: tone, allowed actions, languages.
+
+Bonus
+Outbound voice call for customers who don't reply. A pincode serviceability check. Replies in Tamil or Hindi script.
+
+Evaluation checklist
+Area	What we look for	Points
+Discovery and scoping	Realistic scope, measurable metrics	10
+TMS integration	Retries, limits, pagination, idempotency under failures	15
+Conversation agent	Right outcome, multilingual, edge cases (hidden conversations)	20
+Write-back	Correct, idempotent, full timeline	15
+Ops console	Usable, human takeover, metrics	15
+Safety	PII masking, no false promises, opt-out	10
+Engineering	Deployment, docs, tests	15
+Bonus	Any bonus feature, working live	+30
+Walkthrough will ask about: a role-play explaining a wrong reschedule to the Dellivery ops head, your scoping trade-offs, and what you would measure in week 1 of a real rollout.

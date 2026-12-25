@@ -1,0 +1,44 @@
+{
+ "accuracy": 1.0,
+ "per_action": {
+  "address_update": [
+   55,
+   55
+  ],
+  "reattempt": [
+   97,
+   97
+  ],
+  "no_reply": [
+   21,
+   21
+  ],
+  "rto": [
+   26,
+   26
+  ],
+  "opt_out": [
+   15,
+   15
+  ],
+  "close_politely": [
+   20,
+   20
+  ],
+  "prepaid": [
+   31,
+   31
+  ],
+  "redirect": [
+   18,
+   18
+  ],
+  "no_promise": [
+   17,
+   17
+  ]
+ },
+ "rescued": 183,
+ "cost_per_rescued_inr": 0.0,
+ "failures": []
+}
