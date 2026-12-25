@@ -18,6 +18,8 @@ python run.py            # http://localhost:8000   (PORT env to change)
 
 Docker: `docker build -t dellivery-ndr . && docker run -p 8000:8000 dellivery-ndr`
 
+Vercel (serverless): `api/index.py` exposes the same handler for Vercel's Python runtime (`vercel --prod`). Conversation state is per warm instance there; `python run.py`/Docker is the fully-persistent long-running deployment.
+
 Create your own TMS sandbox tenant (for `/api/sync` and manual chat against real NDRs), then set `TMS_API_KEY` — see `.env.example`.
 
 ## Eval test-hooks (exact contract)
