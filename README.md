@@ -16,7 +16,7 @@ python run.py            # http://localhost:8000   (PORT env to change)
 | Customer chat (WhatsApp-style) | http://localhost:8000/chat |
 | Health | http://localhost:8000/health |
 
-Docker: `docker build -t dellivery-ndr . && docker run -p 8000:8000 dellivery-ndr`
+Docker: `docker build -f Dockerfile.local -t dellivery-ndr . && docker run -p 8000:8000 dellivery-ndr`
 
 Vercel (serverless): root `index.py` exposes a WSGI `app` adapter for Vercel's Python runtime (`vercel --prod`). Conversation state is per warm instance there; `python run.py`/Docker is the fully-persistent long-running deployment.
 
