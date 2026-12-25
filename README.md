@@ -18,7 +18,7 @@ python run.py            # http://localhost:8000   (PORT env to change)
 
 Docker: `docker build -t dellivery-ndr . && docker run -p 8000:8000 dellivery-ndr`
 
-Vercel (serverless): `api/index.py` exposes the same handler for Vercel's Python runtime (`vercel --prod`). Conversation state is per warm instance there; `python run.py`/Docker is the fully-persistent long-running deployment.
+Vercel (serverless): root `index.py` exposes a WSGI `app` adapter for Vercel's Python runtime (`vercel --prod`). Conversation state is per warm instance there; `python run.py`/Docker is the fully-persistent long-running deployment.
 
 Create your own TMS sandbox tenant (for `/api/sync` and manual chat against real NDRs), then set `TMS_API_KEY` — see `.env.example`.
 
@@ -41,7 +41,7 @@ Both read/write the TMS sandbox with the *provided* key (optional `tms_base_url`
 ```
 TMS NDR (poll /v1/ndr paginated, or webhook-ready)
   → create_conversation(awb)   reads NDR via TMS with caller's key, picks opening by reason_code + preferred language
-  → Agent.handle()             multilingual state machine (app/agent.py)
+  → Agent.handle()             multilingual state machine (dellivery_app/agent.py)
         collects structured outcome → confirms it back → customer says yes
   → TMS write-back             ONE idempotent call (deterministic Idempotency-Key)
   → timeline + ops console     per-shipment event log, human takeover, metrics
@@ -51,7 +51,7 @@ Failure-reason openings: `CUSTOMER_NOT_REACHABLE` (ask day/slot), `ADDRESS_ISSUE
 
 Hard rules, in priority order every turn: **STOP/opt-out → silence forever** · abusive → close politely, no write · discount/refund demand → decline any price promise, offer re-attempt/prepaid/return · off-topic → steer back to the delivery · bad/unserviceable pincode → re-ask, **never write** · Sunday/out-of-window date → shift to next valid day *in the confirmation message* · nothing is written to the TMS until the customer confirms the summarised outcome.
 
-### TMS integration (M2) — `app/tms_client.py`
+### TMS integration (M2) — `dellivery_app/tms_client.py`
 - Retries (5xx, network/lost-response, 429) with exponential backoff + jitter; `Retry-After` honoured; other 4xx raise.
 - Token-bucket rate limiter at the TMS limit (30/min/key, shared per key), pincode results cached.
 - Pagination: `iter_all_ndr()` walks `next_page` until null (used by `POST /api/sync`).
@@ -81,10 +81,10 @@ Latest results: **300/300 (100%) outcome accuracy** on the sample pack (re-attem
 **Week-1 metrics in a real rollout.** Intent-to-treat RTO rate per pilot brand (target <24% by week 4), re-attempt success (>70%), contact rate vs the 35% manual baseline, median time-to-resolve (<2 h), rescued % by reason × language cell (fix the worst cell's templates first), guardrails: STOP violations = 0, discount-promise audit = 0, double-bookings = 0, cost/rescued < ₹10 — plus a weekly transcript audit sample with Fatima's desk to catch new phrasing/abuse patterns before they become failures.
 
 ## Layout
-- `app/agent.py` — multilingual conversation state machine (intents, day/slot/address parsers, confirm-before-write)
-- `app/tms_client.py` — retries/backoff, rate limiting, pagination, idempotent writes, pincode serviceability (bonus)
-- `app/server.py` — eval hooks, ops/chat APIs, ops console + WhatsApp-style chat UI (stdlib HTTP server)
-- `app/store.py` — persistence, timelines, PII masking, brand config
+- `dellivery_app/agent.py` — multilingual conversation state machine (intents, day/slot/address parsers, confirm-before-write)
+- `dellivery_app/tms_client.py` — retries/backoff, rate limiting, pagination, idempotent writes, pincode serviceability (bonus)
+- `dellivery_app/server.py` — eval hooks, ops/chat APIs, ops console + WhatsApp-style chat UI (stdlib HTTP server)
+- `dellivery_app/store.py` — persistence, timelines, PII masking, brand config
 - `eval/harness.py` — G1 harness on the 300 sample conversations (+ `eval/fixtures/`)
 - `tests/` — agent flows, Sunday shift, pincode rejection, lost-response idempotency
 - `docs/discovery.md` — M1 discovery note (users, as-is process, metrics, scope, risks)

@@ -15,8 +15,8 @@ import sys
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from app.agent import Agent  # noqa: E402
-from app.store import add_message  # noqa: E402
+from dellivery_app.agent import Agent  # noqa: E402
+from dellivery_app.store import add_message  # noqa: E402
 
 TODAY = date(2026, 12, 24)  # a Thursday: +1 Fri, +2 Sat, +3 Sun(adjusted) -- deterministic
 

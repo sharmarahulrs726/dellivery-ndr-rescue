@@ -9,7 +9,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from app.tms_client import TMSClient, deterministic_key  # noqa: E402
+from dellivery_app.tms_client import TMSClient, deterministic_key  # noqa: E402
 
 STATE = {"writes": [], "keys": [], "attempts": 0, "flaky_left": 2}
 

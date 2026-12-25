@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from app.agent import Agent, detect_language, parse_address, parse_day_offset, parse_slot  # noqa: E402
+from dellivery_app.agent import Agent, detect_language, parse_address, parse_day_offset, parse_slot  # noqa: E402
 from eval.harness import FakeTMS, run_one  # noqa: E402
 
 THU = date(2026, 12, 24)
