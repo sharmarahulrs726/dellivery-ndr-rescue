@@ -1,7 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "index.py": { "maxDuration": 60 }
-  },
   "env": { "STORE_PATH": "/tmp/store.json" }
 }
